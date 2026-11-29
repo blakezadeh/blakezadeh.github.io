@@ -1,3 +1,4 @@
+import asyncio
 import pygame
 import spritesheet
 
@@ -20,7 +21,7 @@ frame_1 = sprite_sheet.get_image(1, 227, 309, 1)
 frame_2 = sprite_sheet.get_image(2, 227, 309, 1)
 frame_3 = sprite_sheet.get_image(3, 227, 309, 1)
 
-def main(): 
+async def main(): 
     run = True
     while run:
         # update background
@@ -40,7 +41,8 @@ def main():
 
         pygame.display.update()
 
+        await asyncio.sleep(0)
+
     pygame.quit()
 
-if __name__ == "__main__":
-    main()
+asyncio.run(main())
