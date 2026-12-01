@@ -1,3 +1,5 @@
+#%%
+
 import asyncio
 import pygame
 import spritesheet
@@ -16,22 +18,32 @@ sprite_sheet = spritesheet.SpriteSheet(sprite)
 
 BG = (50, 50, 50)
 
-frame_0 = sprite_sheet.get_image(0, 227, 309, 1)
-frame_1 = sprite_sheet.get_image(1, 227, 309, 1)
-frame_2 = sprite_sheet.get_image(2, 227, 309, 1)
-frame_3 = sprite_sheet.get_image(3, 227, 309, 1)
+# Create animation list
+animation_list = []
+animation_steps = 4
+animation_cooldown = 500 #half a second
+
+for x in range(animation_steps):
+    animation_list.append(sprite_sheet.get_image(x, 227, 309, 1))
 
 async def main(): 
     run = True
+    last_update = pygame.time.get_ticks()
+    frame = 0
     while run:
         # update background
         screen.fill("green")
 
+        #update animation- current time
+        current_time = pygame.time.get_ticks()
+        if current_time - last_update >= animation_cooldown:
+            frame += 1
+            if frame >= len(animation_list):
+                frame = 0
+            last_update = current_time
+
         # show frame image
-        screen.blit(frame_0, (0, 0))
-        screen.blit(frame_1, (170, 0))
-        screen.blit(frame_2, (340, 0))
-        screen.blit(frame_3, (510, 0))
+        screen.blit(animation_list[frame], (0, 0))
 
         # EVENT HANDLER
         for event in pygame.event.get():
