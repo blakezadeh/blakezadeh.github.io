@@ -19,12 +19,12 @@ sprite_sheet = spritesheet.SpriteSheet(sprite)
 BG = (50, 50, 50)
 
 # Create animation list
-animation_list = []
+animation_list = [] # Master list
 animation_steps = 4
-animation_cooldown = 500 #half a second
+animation_cooldown = 75
 
 for x in range(animation_steps):
-    animation_list.append(sprite_sheet.get_image(x, 227, 309, 1))
+    animation_list.append(sprite_sheet.get_image(x, 32, 32, 5))
 
 async def main(): 
     run = True
