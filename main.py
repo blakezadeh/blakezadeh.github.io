@@ -56,12 +56,21 @@ async def main():
     last_update = pygame.time.get_ticks()
     frame = 0
 
+    # Player attributes
+    speed = 0.08
+    sprite_pos = pygame.Vector2(10, 10)
+    mouse_x, mouse_y = pygame.Vector2(pygame.mouse.get_pos())
+
     while run:
         # update background
         screen.fill("green")
         screen.blit(BG, (0,0))
         #update animation- current time
         current_time = pygame.time.get_ticks()
+
+        mouse_pos = pygame.Vector2(pygame.mouse.get_pos())
+        sprite_pos += (mouse_pos - sprite_pos) * speed
+
         if current_time - last_update >= animation_cooldown:
             frame += 1
             if frame >= len(animation_list[action]):
@@ -69,8 +78,7 @@ async def main():
             last_update = current_time
 
         # show frame image
-        screen.blit(animation_list[action][frame], (0, 0))
-
+        screen.blit(animation_list[action][frame], (int(sprite_pos.x), int(sprite_pos.y)))
         # show button images
         bio_button.draw_button(screen)
         resume_button.draw_button(screen)

@@ -10,4 +10,5 @@ class SpriteSheet():
         image = pygame.transform.scale(image, (width * scale, height * scale))
         image.set_colorkey((255, 0, 255))
 
+
         return image
