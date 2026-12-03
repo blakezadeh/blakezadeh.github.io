@@ -7,6 +7,9 @@ from buttons import Button
 from chatbox import Chatbox
 pygame.init()
 
+# Load music for quick game
+ken_carson = pygame.mixer.Sound("Ken Carson - fw00 (Official Audio).mp3")
+
 WIDTH = 800
 HEIGHT = 800
 
@@ -87,6 +90,15 @@ def follow_cursor(sprite_pos, sprite_rect, speed, buttons, sprite_bounds):
             sprite_pos.update(next_pos.x, next_pos.y)
             sprite_rect.topleft = next_topleft
 
+def cutscene1():
+    frame = 0
+    screen.blit(pygame.transform.scale_by(animation_list[1][1], 4), (90, 100))
+    sprite_rect = animation_list[action][frame].get_rect(topleft=(520,150))
+    ken_carson.play()
+    chatbox.draw(screen, "What up dude", sprite_rect)
+    pygame.display.update()
+
+
 async def main(): 
     global action
     run = True
@@ -98,6 +110,8 @@ async def main():
     sprite_pos = pygame.Vector2(10, 10)
     sprite_rect = animation_list[action][frame].get_rect(topleft=(10,10))
     sprite_bounds = animation_list[action][frame].get_bounding_rect(min_alpha=128)
+
+    scene = "menu"
 
     while run:
         # update background
@@ -121,10 +135,11 @@ async def main():
         #show buttons
         for button in menu_buttons:
             button.draw_button(screen)
-        
-        quick_button.draw_button(screen)
-        #quick game button
 
+        #quick game button
+        if quick_button.draw_button(screen): #draw button handsles drawing and clicking
+            scene = "cutscene"
+        
         for button, message in zip(menu_buttons, hover_messages):
             if button.hitbox.collidepoint(mouse_pos):
                 chatbox.draw(screen, message, sprite_rect)
@@ -140,7 +155,9 @@ async def main():
                 if event.key == pygame.K_w and action < len(animation_list) - 1: # UP
                     action +=1
                     frame = 0
-
+        if scene == "cutscene":
+            screen.fill("black")
+            cutscene1()
         pygame.display.update()
 
         await asyncio.sleep(0)

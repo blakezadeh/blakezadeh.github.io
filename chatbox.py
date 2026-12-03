@@ -9,9 +9,7 @@ class Chatbox:
 
     def draw(self, screen, message, sprite_rect):
         # Position the bubble above the sprite.
-        box_rect = self.image.get_rect(
-            midbottom=(sprite_rect.centerx, sprite_rect.top + 8)
-        )
+        box_rect = self.image.get_rect(midbottom=(sprite_rect.centerx + 90, sprite_rect.top + 20))
         box_rect.clamp_ip(screen.get_rect())
         screen.blit(self.image, box_rect)
 
