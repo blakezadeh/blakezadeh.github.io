@@ -4,7 +4,7 @@ import asyncio
 import pygame
 import spritesheet
 from buttons import Button
-
+from chatbox import Chatbox
 pygame.init()
 
 WIDTH = 800
@@ -29,9 +29,20 @@ button_images = [BIO_IMG, RESUME_IMG, GITHUB_IMG, LINKEDIN_IMG]
 button_x = (WIDTH - MAIN_BUTTON_WIDTH) // 2
 button_top = HEIGHT - MAIN_BUTTON_HEIGHT * len(button_images)
 
+#Chatbox for buttons
+chatbox = Chatbox("images/chat.png")
+hover_messages = [
+    "DTX, 22, 6 foot 2",
+    "Take it with a grain of salt",
+    "I havent checked it myself",
+    "Lets connect lowkey",
+]
+
 menu_buttons = [
     Button(button_x, button_top + i * MAIN_BUTTON_HEIGHT, image, 1) for i, image in enumerate(button_images)
 ]
+
+
 
 
 BG = pygame.transform.scale(pygame.image.load("images/background.png"), (WIDTH, HEIGHT))
@@ -55,7 +66,9 @@ def follow_cursor(sprite_pos, sprite_rect, speed, buttons, sprite_bounds):
     mouse_pos = pygame.Vector2(pygame.mouse.get_pos())
     target_pos = mouse_pos - pygame.Vector2(sprite_rect.width // 2,sprite_rect.height // 2,)
     movement = (target_pos - sprite_pos) * speed
-
+    for button in buttons:
+        if movement.y < 0 and sprite_bounds.move(sprite_rect.x, sprite_rect.y - 1).colliderect(button.hitbox):
+            movement.x = -abs(movement.y) if sprite_bounds.centerx + sprite_rect.x < button.hitbox.centerx else abs(movement.y)
     # Take small steps so the sprite can't jump through a button.
     steps = int(max(abs(movement.x), abs(movement.y))) + 1
     step = movement / steps
@@ -92,6 +105,7 @@ async def main():
         current_time = pygame.time.get_ticks()
 
         follow_cursor(sprite_pos, sprite_rect, speed, menu_buttons, sprite_bounds)
+        mouse_pos = pygame.mouse.get_pos()
 
         if current_time - last_update >= animation_cooldown:
             frame += 1
@@ -106,6 +120,10 @@ async def main():
         for button in menu_buttons:
             button.draw_button(screen)
 
+        for button, message in zip(menu_buttons, hover_messages):
+            if button.hitbox.collidepoint(mouse_pos):
+                chatbox.draw(screen, message, sprite_rect)
+                break
         # EVENT HANDLER
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
