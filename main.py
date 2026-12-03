@@ -42,7 +42,9 @@ menu_buttons = [
     Button(button_x, button_top + i * MAIN_BUTTON_HEIGHT, image, 1) for i, image in enumerate(button_images)
 ]
 
-
+#quick games button
+QUICK_IMG = pygame.transform.scale(pygame.image.load("images/quickgame.png"), (MAIN_BUTTON_WIDTH, MAIN_BUTTON_HEIGHT))
+quick_button = Button(WIDTH - 160, HEIGHT - 810, QUICK_IMG, 0.5)
 
 
 BG = pygame.transform.scale(pygame.image.load("images/background.png"), (WIDTH, HEIGHT))
@@ -119,6 +121,9 @@ async def main():
         #show buttons
         for button in menu_buttons:
             button.draw_button(screen)
+        
+        quick_button.draw_button(screen)
+        #quick game button
 
         for button, message in zip(menu_buttons, hover_messages):
             if button.hitbox.collidepoint(mouse_pos):
