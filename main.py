@@ -3,13 +3,15 @@
 import asyncio
 import pygame
 import spritesheet
+import random
 from buttons import Button
 from chatbox import Chatbox
 pygame.init()
 
 # Load music for quick game
 ken_carson = pygame.mixer.Sound("music.ogg")
-
+ken_carson.set_volume(.4)
+ken_carson.fadeout
 WIDTH = 800
 HEIGHT = 800
 
@@ -49,7 +51,16 @@ menu_buttons = [
 QUICK_IMG = pygame.transform.scale(pygame.image.load("images/quickgame.png"), (MAIN_BUTTON_WIDTH, MAIN_BUTTON_HEIGHT))
 quick_button = Button(WIDTH - 160, HEIGHT - 810, QUICK_IMG, 0.5)
 
+# enable/disable cursor button
+cursor_size = 90
+ENABLE_CURSOR_IMG = pygame.transform.scale(pygame.image.load("images/enablecursor.png").convert_alpha(),(cursor_size, cursor_size))
+DISABLE_CURSOR_IMG = pygame.transform.scale(pygame.image.load("images/disablecursor.png").convert_alpha(),(cursor_size, cursor_size))
+cursor_options = [DISABLE_CURSOR_IMG, ENABLE_CURSOR_IMG]
+enable_cursor = Button(WIDTH - cursor_size - 16, HEIGHT - cursor_size - 16, ENABLE_CURSOR_IMG, 1)
 
+#quick sort visualizer button
+QUICKSORT_IMG = pygame.transform.scale(pygame.image.load("images/quicksortbutton.png").convert_alpha(),(cursor_size, cursor_size))
+quicksort_button = Button(WIDTH - cursor_size, HEIGHT - 700, QUICKSORT_IMG, 1)
 BG = pygame.transform.scale(pygame.image.load("images/background.png"), (WIDTH, HEIGHT))
 
 # Create animation list
@@ -67,44 +78,103 @@ for animation in animation_steps:
         step_counter+=1
     animation_list.append(temp_img_list)
 
-def follow_cursor(sprite_pos, sprite_rect, speed, buttons, sprite_bounds):
-    mouse_pos = pygame.Vector2(pygame.mouse.get_pos())
-    target_pos = mouse_pos - pygame.Vector2(sprite_rect.width // 2,sprite_rect.height // 2,)
-    movement = (target_pos - sprite_pos) * speed
-    for button in buttons:
-        if movement.y < 0 and sprite_bounds.move(sprite_rect.x, sprite_rect.y - 1).colliderect(button.hitbox):
-            movement.x = -abs(movement.y) if sprite_bounds.centerx + sprite_rect.x < button.hitbox.centerx else abs(movement.y)
-    # Take small steps so the sprite can't jump through a button.
-    steps = int(max(abs(movement.x), abs(movement.y))) + 1
-    step = movement / steps
+def follow_cursor(sprite_pos, sprite_rect, speed, buttons, sprite_bounds, is_enabled):
+    if is_enabled: 
+        mouse_pos = pygame.Vector2(pygame.mouse.get_pos())
+        target_pos = mouse_pos - pygame.Vector2(sprite_rect.width // 2,sprite_rect.height // 2,)
+        movement = (target_pos - sprite_pos) * speed
+        for button in buttons:
+            if movement.y < 0 and sprite_bounds.move(sprite_rect.x, sprite_rect.y - 1).colliderect(button.hitbox):
+                movement.x = -abs(movement.y) if sprite_bounds.centerx + sprite_rect.x < button.hitbox.centerx else abs(movement.y)
+        # Take small steps so the sprite can't jump through a button.
+        steps = int(max(abs(movement.x), abs(movement.y))) + 1
+        step = movement / steps
 
-    for _ in range(steps):
-        for axis_step in (pygame.Vector2(step.x, 0), pygame.Vector2(0, step.y)):
-            next_pos = sprite_pos + axis_step
-            next_topleft = (int(next_pos.x), int(next_pos.y))
-            next_hitbox = sprite_bounds.move(next_topleft)
+        for _ in range(steps):
+            for axis_step in (pygame.Vector2(step.x, 0), pygame.Vector2(0, step.y)):
+                next_pos = sprite_pos + axis_step
+                next_topleft = (int(next_pos.x), int(next_pos.y))
+                next_hitbox = sprite_bounds.move(next_topleft)
 
-            if any(next_hitbox.colliderect(button.hitbox) for button in buttons):
-                continue
+                if any(next_hitbox.colliderect(button.hitbox) for button in buttons):
+                    continue
 
-            sprite_pos.update(next_pos.x, next_pos.y)
-            sprite_rect.topleft = next_topleft
+                sprite_pos.update(next_pos.x, next_pos.y)
+                sprite_rect.topleft = next_topleft
+
+def quicksort_visualizer(screen, heights):
+    screen.fill("black")
+    pygame.display.flip()
+
+    for i, height in enumerate(heights):
+        pygame.draw.rect(screen, "white", (40 + i * 36, 600 - height, 28, height))
+    
+    # quicksort algorithm
+def quicksort(screen, heights, before=(), after=()):
+    if len(heights) <= 1:
+        return heights
+
+    pivot = heights[-1]
+    rectangles_lower = []
+    rectangles_greater = []
+
+    for i, item in enumerate(heights[:-1]):
+        if item > pivot:
+            rectangles_greater.append(item)
+        else:
+            rectangles_lower.append(item)
+
+        remaining = heights[i + 1:-1]
+        bars = [
+            *before, *rectangles_lower, pivot,
+            *rectangles_greater, *remaining, *after,
+        ]
+        quicksort_visualizer(screen, bars)
+        pygame.display.flip()
+        pygame.time.delay(100)
+
+    sorted_lower = quicksort(
+        screen, rectangles_lower, before, [pivot, *rectangles_greater, *after]
+    )
+    sorted_greater = quicksort(
+        screen, rectangles_greater, [*before, *sorted_lower, pivot], after
+    )
+    return sorted_lower + [pivot] + sorted_greater
+    
+    
 
 def cutscene1():
+    screen.fill("black")
     frame = 0
     screen.blit(pygame.transform.scale_by(animation_list[1][1], 4), (90, 100))
     sprite_rect = animation_list[action][frame].get_rect(topleft=(520,150))
-    ken_carson.play()
     chatbox.draw(screen, "What up dude", sprite_rect)
-    pygame.display.update()
+    ken_carson.play()
+    pygame.display.flip()
+    pygame.time.delay(2000)
+    ken_carson.stop()
+    cutscene2()
+
+def cutscene2():
+    screen.fill("blue")
+    frame = 0
+    screen.blit(pygame.transform.scale_by(animation_list[1][1], 4), (90, 100))
+    sprite_rect = animation_list[action][frame].get_rect(topleft=(520,150))
+    chatbox.draw(screen, "What up dude", sprite_rect)
+    ken_carson.play()
+    pygame.display.flip()
+    pygame.time.delay(2000)
+    ken_carson.stop()
+
 
 
 async def main(): 
     global action
     run = True
     last_update = pygame.time.get_ticks()
+    
+    cursor_enabled = True
     frame = 0
-
     # Player attributes
     speed = 0.08
     sprite_pos = pygame.Vector2(10, 10)
@@ -113,14 +183,27 @@ async def main():
 
     scene = "menu"
 
+    num_of_rectangles = 12
+    rectangles = []
+
+    for i in range(num_of_rectangles):
+        rectangles.append(random.randint(40, 550))
+
     while run:
         # update background
         screen.fill("green")
         screen.blit(BG, (0,0))
         #update animation- current time
         current_time = pygame.time.get_ticks()
+        
 
-        follow_cursor(sprite_pos, sprite_rect, speed, menu_buttons, sprite_bounds)
+
+        if enable_cursor.draw_button(screen):
+            cursor_enabled = not cursor_enabled
+            enable_cursor.image = cursor_options[int(cursor_enabled)]
+
+        follow_cursor(sprite_pos, sprite_rect, speed, menu_buttons, sprite_bounds, cursor_enabled)
+
         mouse_pos = pygame.mouse.get_pos()
 
         if current_time - last_update >= animation_cooldown:
@@ -139,6 +222,10 @@ async def main():
         #quick game button
         if quick_button.draw_button(screen): #draw button handsles drawing and clicking
             scene = "cutscene"
+
+        if quicksort_button.draw_button(screen):
+            rectangles = quicksort(screen, rectangles)
+            scene = "quicksortvisualizer"
         
         for button, message in zip(menu_buttons, hover_messages):
             if button.hitbox.collidepoint(mouse_pos):
@@ -156,8 +243,11 @@ async def main():
                     action +=1
                     frame = 0
         if scene == "cutscene":
-            screen.fill("black")
             cutscene1()
+            scene = "gameintro"
+        if scene == "quicksortvisualizer":
+            quicksort_visualizer(screen, rectangles)
+
         pygame.display.update()
 
         await asyncio.sleep(0)
