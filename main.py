@@ -19,12 +19,19 @@ sprite_sheet = spritesheet.SpriteSheet(sprite)
 # Button attributes
 MAIN_BUTTON_WIDTH =350
 MAIN_BUTTON_HEIGHT = 150
+
 LINKEDIN_IMG = pygame.transform.scale(pygame.image.load("images/linkedinbutton.png"), (MAIN_BUTTON_WIDTH, MAIN_BUTTON_HEIGHT))
+GITHUB_IMG = pygame.transform.scale(pygame.image.load("images/githubbutton.png"), (MAIN_BUTTON_WIDTH, MAIN_BUTTON_HEIGHT))
+RESUME_IMG = pygame.transform.scale(pygame.image.load("images/resumebutton.png"), (MAIN_BUTTON_WIDTH, MAIN_BUTTON_HEIGHT))
+BIO_IMG = pygame.transform.scale(pygame.image.load("images/biographybutton.png"), (MAIN_BUTTON_WIDTH, MAIN_BUTTON_HEIGHT))
 
 # Button(x,y,img,scale)
-linkedin_button = Button(WIDTH/2 - MAIN_BUTTON_WIDTH/2, HEIGHT/2 - MAIN_BUTTON_HEIGHT, LINKEDIN_IMG, 1)
+bio_button = Button(WIDTH/2 - MAIN_BUTTON_WIDTH/2, HEIGHT - MAIN_BUTTON_HEIGHT*4, BIO_IMG, 1)
+github_button = Button(WIDTH/2 - MAIN_BUTTON_WIDTH/2, HEIGHT - MAIN_BUTTON_HEIGHT*2, GITHUB_IMG, 1)
+resume_button = Button(WIDTH/2 - MAIN_BUTTON_WIDTH/2, HEIGHT - MAIN_BUTTON_HEIGHT*3, RESUME_IMG, 1)
+linkedin_button = Button(WIDTH/2 - MAIN_BUTTON_WIDTH/2, HEIGHT - MAIN_BUTTON_HEIGHT, LINKEDIN_IMG, 1)
 
-BG = (50, 50, 50)
+BG = pygame.transform.scale(pygame.image.load("images/background.png"), (WIDTH, HEIGHT))
 
 # Create animation list
 animation_list = [] # Master list
@@ -41,15 +48,18 @@ for animation in animation_steps:
         step_counter+=1
     animation_list.append(temp_img_list)
 
+
+
 async def main(): 
     global action
     run = True
     last_update = pygame.time.get_ticks()
     frame = 0
+
     while run:
         # update background
         screen.fill("green")
-
+        screen.blit(BG, (0,0))
         #update animation- current time
         current_time = pygame.time.get_ticks()
         if current_time - last_update >= animation_cooldown:
@@ -62,6 +72,9 @@ async def main():
         screen.blit(animation_list[action][frame], (0, 0))
 
         # show button images
+        bio_button.draw_button(screen)
+        resume_button.draw_button(screen)
+        github_button.draw_button(screen)
         linkedin_button.draw_button(screen)
 
         # EVENT HANDLER
