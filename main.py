@@ -133,17 +133,13 @@ async def quicksort(screen, heights, before=(), after=()):
         pygame.display.flip()
         await asyncio.sleep(0.1)
 
-    sorted_lower = await quicksort(
-        screen, rectangles_lower, before, [pivot, *rectangles_greater, *after]
-    )
-    sorted_greater = await quicksort(
-        screen, rectangles_greater, [*before, *sorted_lower, pivot], after
-    )
+    sorted_lower = await quicksort(screen, rectangles_lower, before, [pivot, *rectangles_greater, *after])
+    sorted_greater = await quicksort(screen, rectangles_greater, [*before, *sorted_lower, pivot], after)
     return sorted_lower + [pivot] + sorted_greater
     
     
 
-def cutscene1():
+async def cutscene1():
     screen.fill("black")
     frame = 0
     screen.blit(pygame.transform.scale_by(animation_list[1][1], 4), (90, 100))
@@ -153,9 +149,9 @@ def cutscene1():
     pygame.display.flip()
     pygame.time.delay(2000)
     ken_carson.stop()
-    cutscene2()
+    await cutscene2()
 
-def cutscene2():
+async def cutscene2():
     screen.fill("blue")
     frame = 0
     screen.blit(pygame.transform.scale_by(animation_list[1][1], 4), (90, 100))
@@ -243,7 +239,7 @@ async def main():
                     action +=1
                     frame = 0
         if scene == "cutscene":
-            cutscene1()
+            await cutscene1()
             scene = "gameintro"
         if scene == "quicksortvisualizer":
             quicksort_visualizer(screen, rectangles)
