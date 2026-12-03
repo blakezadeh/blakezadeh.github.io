@@ -8,7 +8,7 @@ from chatbox import Chatbox
 pygame.init()
 
 # Load music for quick game
-ken_carson = pygame.mixer.Sound("Ken Carson - fw00 (Official Audio).mp3")
+ken_carson = pygame.mixer.Sound("music.ogg")
 
 WIDTH = 800
 HEIGHT = 800
