@@ -25,11 +25,14 @@ GITHUB_IMG = pygame.transform.scale(pygame.image.load("images/githubbutton.png")
 RESUME_IMG = pygame.transform.scale(pygame.image.load("images/resumebutton.png"), (MAIN_BUTTON_WIDTH, MAIN_BUTTON_HEIGHT))
 BIO_IMG = pygame.transform.scale(pygame.image.load("images/biographybutton.png"), (MAIN_BUTTON_WIDTH, MAIN_BUTTON_HEIGHT))
 
-# Button(x,y,img,scale)
-bio_button = Button(WIDTH/2 - MAIN_BUTTON_WIDTH/2, HEIGHT - MAIN_BUTTON_HEIGHT*4, BIO_IMG, 1)
-github_button = Button(WIDTH/2 - MAIN_BUTTON_WIDTH/2, HEIGHT - MAIN_BUTTON_HEIGHT*2, GITHUB_IMG, 1)
-resume_button = Button(WIDTH/2 - MAIN_BUTTON_WIDTH/2, HEIGHT - MAIN_BUTTON_HEIGHT*3, RESUME_IMG, 1)
-linkedin_button = Button(WIDTH/2 - MAIN_BUTTON_WIDTH/2, HEIGHT - MAIN_BUTTON_HEIGHT, LINKEDIN_IMG, 1)
+button_images = [BIO_IMG, RESUME_IMG, GITHUB_IMG, LINKEDIN_IMG]
+button_x = (WIDTH - MAIN_BUTTON_WIDTH) // 2
+button_top = HEIGHT - MAIN_BUTTON_HEIGHT * len(button_images)
+
+menu_buttons = [
+    Button(button_x, button_top + i * MAIN_BUTTON_HEIGHT, image, 1) for i, image in enumerate(button_images)
+]
+
 
 BG = pygame.transform.scale(pygame.image.load("images/background.png"), (WIDTH, HEIGHT))
 
@@ -48,7 +51,29 @@ for animation in animation_steps:
         step_counter+=1
     animation_list.append(temp_img_list)
 
+def follow_cursor(sprite_pos, sprite_rect, speed, buttons, sprite_bounds):
+    mouse_pos = pygame.Vector2(pygame.mouse.get_pos())
+    target_pos = mouse_pos - pygame.Vector2(sprite_rect.width // 2,sprite_rect.height // 2,)
+    movement = (target_pos - sprite_pos) * speed
 
+    # Take small steps so the sprite can't jump through a button.
+    steps = int(max(abs(movement.x), abs(movement.y))) + 1
+    step = movement / steps
+
+    for _ in range(steps):
+        next_pos = sprite_pos + step
+        next_rect = sprite_rect.copy()
+        next_rect.topleft = (int(next_pos.x), int(next_pos.y))
+        next_hitbox = sprite_bounds.move(next_rect.topleft)
+
+        if any(next_hitbox.colliderect(button.hitbox) for button in buttons):
+            break
+
+        if any(next_rect.colliderect(button.hitbox) for button in buttons):
+            break
+
+        sprite_pos.update(next_pos.x, next_pos.y)
+        sprite_rect.topleft = next_rect.topleft
 
 async def main(): 
     global action
@@ -59,7 +84,8 @@ async def main():
     # Player attributes
     speed = 0.08
     sprite_pos = pygame.Vector2(10, 10)
-    mouse_x, mouse_y = pygame.Vector2(pygame.mouse.get_pos())
+    sprite_rect = animation_list[action][frame].get_rect(topleft=(10,10))
+    sprite_bounds = animation_list[action][frame].get_bounding_rect(min_alpha=128)
 
     while run:
         # update background
@@ -68,8 +94,7 @@ async def main():
         #update animation- current time
         current_time = pygame.time.get_ticks()
 
-        mouse_pos = pygame.Vector2(pygame.mouse.get_pos())
-        sprite_pos += (mouse_pos - sprite_pos) * speed
+        follow_cursor(sprite_pos, sprite_rect, speed, menu_buttons, sprite_bounds)
 
         if current_time - last_update >= animation_cooldown:
             frame += 1
@@ -78,12 +103,11 @@ async def main():
             last_update = current_time
 
         # show frame image
-        screen.blit(animation_list[action][frame], (int(sprite_pos.x), int(sprite_pos.y)))
-        # show button images
-        bio_button.draw_button(screen)
-        resume_button.draw_button(screen)
-        github_button.draw_button(screen)
-        linkedin_button.draw_button(screen)
+        screen.blit(animation_list[action][frame], sprite_rect)
+
+        #show buttons
+        for button in menu_buttons:
+            button.draw_button(screen)
 
         # EVENT HANDLER
         for event in pygame.event.get():

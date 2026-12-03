@@ -7,6 +7,8 @@ class Button:
         self.image = pygame.transform.scale(image, (int(width * scale), int(height*scale)))
         self.rect = self.image.get_rect()
         self.rect.topleft = (x, y)
+        visible_bounds = self.image.get_bounding_rect(min_alpha=128)
+        self.hitbox = visible_bounds.move(self.rect.x, self.rect.y)
         self.clicked = False
     
     def draw_button(self, screen):
