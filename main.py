@@ -147,7 +147,7 @@ async def cutscene1():
     chatbox.draw(screen, "What up dude", sprite_rect)
     ken_carson.play()
     pygame.display.flip()
-    pygame.time.delay(2000)
+    await asyncio.sleep(2)
     ken_carson.stop()
     await cutscene2()
 
@@ -159,7 +159,7 @@ async def cutscene2():
     chatbox.draw(screen, "What up dude", sprite_rect)
     ken_carson.play()
     pygame.display.flip()
-    pygame.time.delay(2000)
+    await asyncio.sleep(2)
     ken_carson.stop()
 
 
