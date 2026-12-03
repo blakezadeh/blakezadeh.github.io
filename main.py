@@ -37,10 +37,10 @@ button_top = HEIGHT - MAIN_BUTTON_HEIGHT * len(button_images)
 #Chatbox for buttons
 chatbox = Chatbox("images/chat.png")
 hover_messages = [
-    "DTX, 22, 6 foot 2",
-    "Take it with a grain of salt",
-    "I havent checked it myself",
-    "Lets connect lowkey",
+    "",
+    "",
+   "",
+    "",
 ]
 
 menu_buttons = [
@@ -109,8 +109,8 @@ def quicksort_visualizer(screen, heights):
     for i, height in enumerate(heights):
         pygame.draw.rect(screen, "white", (40 + i * 36, 600 - height, 28, height))
     
-    # quicksort algorithm
-def quicksort(screen, heights, before=(), after=()):
+# quicksort algorithm
+async def quicksort(screen, heights, before=(), after=()):
     if len(heights) <= 1:
         return heights
 
@@ -131,12 +131,12 @@ def quicksort(screen, heights, before=(), after=()):
         ]
         quicksort_visualizer(screen, bars)
         pygame.display.flip()
-        pygame.time.delay(100)
+        await asyncio.sleep(0.1)
 
-    sorted_lower = quicksort(
+    sorted_lower = await quicksort(
         screen, rectangles_lower, before, [pivot, *rectangles_greater, *after]
     )
-    sorted_greater = quicksort(
+    sorted_greater = await quicksort(
         screen, rectangles_greater, [*before, *sorted_lower, pivot], after
     )
     return sorted_lower + [pivot] + sorted_greater
@@ -183,7 +183,7 @@ async def main():
 
     scene = "menu"
 
-    num_of_rectangles = 12
+    num_of_rectangles = 20
     rectangles = []
 
     for i in range(num_of_rectangles):
@@ -224,7 +224,7 @@ async def main():
             scene = "cutscene"
 
         if quicksort_button.draw_button(screen):
-            rectangles = quicksort(screen, rectangles)
+            rectangles = await quicksort(screen, rectangles)
             scene = "quicksortvisualizer"
         
         for button, message in zip(menu_buttons, hover_messages):
