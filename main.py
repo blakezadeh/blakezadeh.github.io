@@ -61,19 +61,16 @@ def follow_cursor(sprite_pos, sprite_rect, speed, buttons, sprite_bounds):
     step = movement / steps
 
     for _ in range(steps):
-        next_pos = sprite_pos + step
-        next_rect = sprite_rect.copy()
-        next_rect.topleft = (int(next_pos.x), int(next_pos.y))
-        next_hitbox = sprite_bounds.move(next_rect.topleft)
+        for axis_step in (pygame.Vector2(step.x, 0), pygame.Vector2(0, step.y)):
+            next_pos = sprite_pos + axis_step
+            next_topleft = (int(next_pos.x), int(next_pos.y))
+            next_hitbox = sprite_bounds.move(next_topleft)
 
-        if any(next_hitbox.colliderect(button.hitbox) for button in buttons):
-            break
+            if any(next_hitbox.colliderect(button.hitbox) for button in buttons):
+                continue
 
-        if any(next_rect.colliderect(button.hitbox) for button in buttons):
-            break
-
-        sprite_pos.update(next_pos.x, next_pos.y)
-        sprite_rect.topleft = next_rect.topleft
+            sprite_pos.update(next_pos.x, next_pos.y)
+            sprite_rect.topleft = next_topleft
 
 async def main(): 
     global action
