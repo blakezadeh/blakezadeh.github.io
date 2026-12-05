@@ -49,7 +49,15 @@ menu_buttons = [
 
 #quick games button
 QUICK_IMG = pygame.transform.scale(pygame.image.load("images/quickgame.png"), (MAIN_BUTTON_WIDTH, MAIN_BUTTON_HEIGHT))
-quick_button = Button(WIDTH - 160, HEIGHT - 810, QUICK_IMG, 0.5)
+quick_button = Button(WIDTH - 160, 5, QUICK_IMG, 0.5)
+
+# Log in button
+LOGIN_IMG = pygame.transform.scale(pygame.image.load("images/login.png"), (MAIN_BUTTON_WIDTH, MAIN_BUTTON_HEIGHT))
+login_button = Button(5, 5, LOGIN_IMG, 0.25)
+
+# Sign up button
+SIGNUP_IMG = pygame.transform.scale(pygame.image.load("images/signup.png"), (MAIN_BUTTON_WIDTH, MAIN_BUTTON_HEIGHT))
+signup_button = Button(5, 50, SIGNUP_IMG, 0.25)
 
 # enable/disable cursor button
 cursor_size = 90
@@ -162,8 +170,6 @@ async def cutscene2():
     await asyncio.sleep(2)
     ken_carson.stop()
 
-
-
 async def main(): 
     global action
     run = True
@@ -192,8 +198,9 @@ async def main():
         #update animation- current time
         current_time = pygame.time.get_ticks()
         
-
-
+        #Log in button
+        login_button.draw_button(screen)
+        signup_button.draw_button(screen)
         if enable_cursor.draw_button(screen):
             cursor_enabled = not cursor_enabled
             enable_cursor.image = cursor_options[int(cursor_enabled)]
