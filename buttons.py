@@ -26,3 +26,6 @@ class Button:
         #draw button
         screen.blit(self.image, (self.rect.x, self.rect.y))
         return btn_action
+
+class CloseVisualizer(Exception):
+    pass

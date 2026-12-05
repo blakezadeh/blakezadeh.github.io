@@ -4,7 +4,7 @@ import asyncio
 import pygame
 import spritesheet
 import random
-from buttons import Button
+from buttons import Button, CloseVisualizer
 from chatbox import Chatbox
 pygame.init()
 
@@ -58,6 +58,10 @@ login_button = Button(5, 5, LOGIN_IMG, 0.25)
 # Sign up button
 SIGNUP_IMG = pygame.transform.scale(pygame.image.load("images/signup.png"), (MAIN_BUTTON_WIDTH, MAIN_BUTTON_HEIGHT))
 signup_button = Button(5, 50, SIGNUP_IMG, 0.25)
+
+# X button
+X_BUTTON = pygame.transform.scale(pygame.image.load("images/xbutton.png"), (100, 100))
+x_button = Button(5, 5, X_BUTTON, 0.5)
 
 # enable/disable cursor button
 cursor_size = 90
@@ -125,7 +129,7 @@ async def quicksort(screen, heights, before=(), after=()):
     pivot = heights[-1]
     rectangles_lower = []
     rectangles_greater = []
-
+    
     for i, item in enumerate(heights[:-1]):
         if item > pivot:
             rectangles_greater.append(item)
@@ -138,6 +142,8 @@ async def quicksort(screen, heights, before=(), after=()):
             *rectangles_greater, *remaining, *after,
         ]
         quicksort_visualizer(screen, bars)
+        if x_button.draw_button(screen):
+            raise CloseVisualizer
         pygame.display.flip()
         await asyncio.sleep(0.1)
 
@@ -222,13 +228,17 @@ async def main():
         for button in menu_buttons:
             button.draw_button(screen)
 
+        #try except for x button in quicksort()
         #quick game button
         if quick_button.draw_button(screen): #draw button handsles drawing and clicking
             scene = "cutscene"
 
         if quicksort_button.draw_button(screen):
-            rectangles = await quicksort(screen, rectangles)
-            scene = "quicksortvisualizer"
+            try:
+                rectangles = await quicksort(screen, rectangles)
+            except CloseVisualizer:
+                pass
+            
         
         for button, message in zip(menu_buttons, hover_messages):
             if button.hitbox.collidepoint(mouse_pos):
