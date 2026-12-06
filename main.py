@@ -181,6 +181,10 @@ async def main():
     run = True
     last_update = pygame.time.get_ticks()
     
+    ## RECTANGLES FOR LOG IN SCREEN
+    text_font = pygame.font.Font(None, 36)
+    input_rect = pygame.Rect(100, 100, 100, 35)
+    color = pygame.Color('green')
     cursor_enabled = True
     frame = 0
     # Player attributes
@@ -189,8 +193,12 @@ async def main():
     sprite_rect = animation_list[action][frame].get_rect(topleft=(10,10))
     sprite_bounds = animation_list[action][frame].get_bounding_rect(min_alpha=128)
 
-    scene = "menu"
+    username = ""
+    password = ""
 
+    scene = "menu"
+    
+    login_clicked = False
     num_of_rectangles = 20
     rectangles = []
 
@@ -224,6 +232,10 @@ async def main():
         # show frame image
         screen.blit(animation_list[action][frame], sprite_rect)
 
+        # render user text
+
+
+
         #show buttons
         for button in menu_buttons:
             button.draw_button(screen)
@@ -248,13 +260,31 @@ async def main():
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 run = False
+
+            if event.type == pygame.MOUSEBUTTONDOWN:
+                if input_rect.collidepoint(event.pos):
+                    login_clicked = true
+
             if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_s and action > 0: # DOWN
-                    action -=1
-                    frame = 0
-                if event.key == pygame.K_w and action < len(animation_list) - 1: # UP
-                    action +=1
-                    frame = 0
+                    if event.key == pygame.K_BACKSPACE:
+                        username = username[:-1]
+                    else:
+                        username += event.unicode
+                # if event.key == pygame.K_s and action > 0: # DOWN
+                #     action -=1
+                #     frame = 0
+                # if event.key == pygame.K_w and action < len(animation_list) - 1: # UP
+                #     action +=1
+                #     frame = 0
+                # if event.type == pygame.KEYDOWN:
+
+
+        pygame.draw.rect(screen, color, input_rect, 2)
+        text_surface = text_font.render(username, True, (0,0,0))
+        screen.blit(text_surface, (input_rect.x+5, input_rect.y+5))
+
+        input_rect.w = max(400, text_surface.get_width() + 10)
+
         if scene == "cutscene":
             await cutscene1()
             scene = "gameintro"
